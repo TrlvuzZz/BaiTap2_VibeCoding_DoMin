@@ -95,19 +95,19 @@ Kèm README.md giới thiệu dự án. Tác giả: Trần Lâm Vũ, MSSV K23551
 
 **Báo lỗi khi quá 480 ô**
 
-![Báo lỗi khi quá 480 ô](images/05d-bao-loi.png)
+![Báo lỗi khi quá 480 ô](images/05a-bao-loi.png)
 
 **Chế độ cắm cờ**
 
-![Chế độ cắm cờ](images/05f-cam-co.png)
+![Chế độ cắm cờ](images/05b-cam-co.png)
 
 **Bảng LOSS**
 
-![Bảng LOSS](images/05h-loss.png)
+![Bảng LOSS](images/05c-loss.png)
 
 **Bảng WIN**
 
-![Bảng WIN](images/05i-win.png)
+![Bảng WIN](images/05d-win.png)
 
 ## 7. Khó khăn và bài học
 
