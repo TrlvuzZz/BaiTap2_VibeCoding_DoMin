@@ -73,7 +73,7 @@ Kèm README.md giới thiệu dự án. Tác giả: Trần Lâm Vũ, MSSV K23551
 ## 5. Clone và build bằng Android Studio
 
 - Mở thư mục mã nguồn trong Android Studio, chờ Gradle Sync rồi build APK debug.
-- Lỗi gặp khi sync/build: [ghi ngắn gọn nếu có, không có thì ghi “Không có”]
+- Lỗi gặp khi sync/build: thiếu `settings.gradle.kts` và Gradle Wrapper trên repo; Android Studio mở nhầm thư mục `app` làm project gốc do `.idea/gradle.xml` liên kết sai; Gradle 8.7 không tương thích Java 25/26 đang chọn trên máy; sai tọa độ thư viện Compose BOM trong `app/build.gradle.kts`. Cách xử lý chi tiết ở mục 7. Sau khi sửa, build thành công (BUILD SUCCESSFUL), tạo được `app-debug.apk`.
 
 ![Build APK](images/04-android-studio-build.png)
 
@@ -83,13 +83,13 @@ Kèm README.md giới thiệu dự án. Tác giả: Trần Lâm Vũ, MSSV K23551
 
 | Trường hợp | Mong đợi | Kết quả |
 |---|---|---|
-| Bấm ô đầu tiên | Không trúng mìn | [Đạt/Không đạt] |
-| Bấm ô trống | Tự mở lan | [Đạt/Không đạt] |
-| Bật Cắm cờ, chạm nhiều ô, chạm lại | Đặt và xóa cờ, không mở ô | [Đạt/Không đạt] |
-| Trúng mìn | Nổ ô đó, 2 giây sau nổ còn lại, LOSS | [Đạt/Không đạt] |
-| Mở hết ô an toàn | Cúp, WIN, thời gian | [Đạt/Không đạt] |
-| Nhập 30x30 | Báo lỗi quá 480 ô | [Đạt/Không đạt] |
-| Tắt mở lại app | Còn kỷ lục | [Đạt/Không đạt] |
+| Bấm ô đầu tiên | Không trúng mìn | Đạt |
+| Bấm ô trống | Tự mở lan | Đạt |
+| Bật Cắm cờ, chạm nhiều ô, chạm lại | Đặt và xóa cờ, không mở ô | Đạt |
+| Trúng mìn | Nổ ô đó, 2 giây sau nổ còn lại, LOSS | Đạt |
+| Mở hết ô an toàn | Cúp, WIN, thời gian | Đạt |
+| Nhập 30x30 | Báo lỗi quá 480 ô | Đạt |
+| Tắt mở lại app | Còn kỷ lục | Chưa kiểm tra |
 
 ![App đang chạy](images/05-app-chay-tren-dien-thoai.png)
 
@@ -113,17 +113,20 @@ Kèm README.md giới thiệu dự án. Tác giả: Trần Lâm Vũ, MSSV K23551
 
 ### Khó khăn gặp phải
 
-- **Xuất mã nguồn từ Google AI Studio:** mã nguồn được sinh trong Playground nên không có nút tải toàn bộ dự án thành file ZIP. Từng file phải được lấy xuống và sắp xếp lại đúng cấu trúc thư mục của dự án Android, mất nhiều thời gian và dễ đặt sai vị trí.
-- **Thiếu file cấu hình khi mở bằng Android Studio:** bản mã nguồn ban đầu chưa có `settings.gradle.kts`, `gradlew`, `gradlew.bat` và `gradle-wrapper.jar`. Thiếu các file này, Android Studio không nhận diện đầy đủ dự án và không thể đồng bộ Gradle để build APK.
-- **Nhiều tính năng phụ thuộc lẫn nhau:** chế độ Cắm cờ, hiệu ứng nổ theo trình tự, bảng WIN/LOSS, nhạc nền và kỷ lục phải hoạt động đồng bộ. Ví dụ, khi đang cắm cờ thì không được mở ô; khi thua phải khóa bảng và dừng đồng hồ; bấm Chơi lại trong lúc mìn đang nổ phải hủy hiệu ứng của ván cũ.
-- **Kiểm tra giới hạn bảng Tùy chỉnh:** số hàng và số cột đều có thể nhập tới 30 nhưng tổng số ô không được vượt quá 480. Vì vậy phải kiểm tra đồng thời từng giá trị và tổng số ô, đồng thời giới hạn số mìn tối đa bằng 35% tổng số ô.
+- **Xuất mã nguồn từ Google AI Studio:** mã nguồn sinh xong nằm trong Playground, không có nút tải toàn bộ dự án thành file ZIP, từng file phải lấy xuống và sắp xếp lại đúng cấu trúc thư mục Android, dễ đặt sai vị trí.
+- **Gradle không tương thích phiên bản Java:** thông báo "The project's Gradle version 8.7 is incompatible with the Gradle JVM version 26 currently selected... Gradle 8.7 supports Java versions between 1.8 and 21". Chuyển sang Java đi kèm Android Studio thì lại là bản 25.0.4.1, chạy `gradlew.bat assembleDebug` vẫn BUILD FAILED.
+- **Sai tọa độ thư viện Compose BOM:** build thất bại ở task `:app:checkDebugAarMetadata`, không tìm thấy `androidx.compose.bom:2024.10.01` cùng `material3` và `material-icons-extended`. Nguyên nhân là mã nguồn AI sinh ghi sai tên thư viện, đúng phải là `androidx.compose:compose-bom`.
+- **Cảnh báo SDK khi build:** log báo SDK XML version 4 trong khi công cụ chỉ hiểu tới version 3, đồng thời project cần Android SDK Build-Tools 34 và Platform 35 chưa có sẵn trên máy.
 
 ### Cách xử lý
 
-- Đối chiếu cây thư mục do AI Studio đưa ra với mã nguồn đã tải, đặt từng file Kotlin, XML và Gradle vào đúng thư mục.
-- Bổ sung `settings.gradle.kts` ở thư mục gốc, khai báo kho thư viện Google/Maven Central và module `:app`; tạo lại Gradle Wrapper để Android Studio đồng bộ và build được dự án.
-- Tách logic game khỏi giao diện: phần logic xử lý đặt mìn, mở ô, mở lan, cắm cờ và xác định thắng/thua; phần giao diện chỉ hiển thị trạng thái và nhận thao tác chạm.
-- Kiểm thử riêng từng trường hợp quan trọng: ô đầu tiên, mở lan ô trống, đặt/gỡ nhiều cờ, nhập bảng quá 480 ô, thắng, thua và lưu kỷ lục sau khi tắt mở lại app.
+- Đối chiếu cây thư mục AI Studio đưa ra, đặt từng file Kotlin, XML, Gradle đúng vị trí.
+- Bổ sung `settings.gradle.kts` ở thư mục gốc, sinh lại Gradle Wrapper 8.7 gồm `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar`, tạo `.gitignore`; xóa câu nhắc `gradle/libs.versions.toml` trong README vì dự án không dùng file này.
+- Đóng Android Studio, tạo bản project sạch chỉ gồm `app`, `gradle`, `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, không chép theo `.idea`/`.gradle` cũ, chuyển project ra khỏi thư mục cài VS Code, mở đúng thư mục gốc chứa `settings.gradle.kts` và bấm Trust Project.
+- Chọn Gradle JDK 21 (`jbr-21`) trong Settings > Build Tools > Gradle thay cho Java 25/26, đặt `JAVA_HOME` trỏ tới JDK 21 khi build bằng Terminal.
+- Sửa `androidx.compose.bom:` thành `androidx.compose:compose-bom:` trong `app/build.gradle.kts`, chạy lại `gradlew.bat assembleDebug` và build thành công.
+- Gỡ `.gradle`, `.idea`, `app/build` khỏi Git bằng `git rm -r --cached` (file trên máy vẫn còn), bổ sung `.gitignore` gồm `.gradle/`, `.idea/`, `build/`, `local.properties`.
+- Bỏ qua cảnh báo SDK XML version 4, để Gradle tự chấp nhận license và cài Build-Tools 34 cùng Platform 35.
 
 ### Bài học rút ra
 
@@ -131,6 +134,8 @@ Kèm README.md giới thiệu dự án. Tác giả: Trần Lâm Vũ, MSSV K23551
 - Mã nguồn do AI sinh ra vẫn phải được kiểm tra cấu trúc thư mục và file cấu hình trước khi build; có đủ file Kotlin chưa chắc dự án đã mở được trong Android Studio.
 - Nên build và chạy thử sớm sau khi có mã nguồn, thay vì bổ sung quá nhiều tính năng rồi mới kiểm tra. Cách này giúp phát hiện lỗi cấu hình và lỗi logic theo từng phần.
 - Ảnh chụp và nhật ký nên được thực hiện ngay trong quá trình làm để tránh phải dựng lại các bước đã qua khi hoàn thiện bài nộp.
+- Thư mục hết màu đỏ trong Android Studio không phải bằng chứng đã xong; tiêu chí chắc chắn là Terminal hiện BUILD SUCCESSFUL, tồn tại file `app-debug.apk` và cài vào LDPlayer mở chơi được.
+- Trước mỗi lần commit cần kiểm tra `git status` để không đẩy nhầm `.gradle/`, `.idea/`, `build/`, `local.properties` lên GitHub.
 
 ### Hướng phát triển
 
